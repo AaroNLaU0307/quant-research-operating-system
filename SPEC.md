@@ -1,6 +1,6 @@
 # QROS — Quantitative Research Operating System
 
-**Specification, version 2.0.0**
+**Specification, version 3.0.0**
 
 QROS is a specification for conducting quantitative research with substantial
 assistance from artificial-intelligence (AI) agents. Its aim is that the resulting
@@ -11,9 +11,15 @@ failure modes:
 - **leakage** — information about an outcome reaches a party whose judgement is
   supposed to be independent of it.
 
-Version 2 replaces version 1's reviewer-dispatch model with three roles (Owner,
+Version 2 replaced version 1's reviewer-dispatch model with three roles (Owner,
 Delegate, Builder), acceptance by reproduction, and verdicts computed by a rule sealed
 in advance. Retired v1 identifiers are listed in Appendix B.
+
+Version 3 adds an optional scout stage, bounded by a stop rule for each family of
+ideas; three conditions a candidate meets at S0 (a structural payer, cost arithmetic
+done before any data is read, and a clean confirmation window); a lighter form for a
+one-shot measurement run from a sealed brief; and smaller alignments of existing rules.
+Appendix C lists every change against version 2.0.0.
 
 This document is the **sole normative source** for QROS. Every normative rule appears
 here exactly once and carries a stable semantic identifier. *MUST*, *MUST NOT*,
@@ -42,6 +48,9 @@ not evidence for the claim it states.
 A negative or unresolved result is a legitimate completion, for a single line of work or
 for a whole project. Zero candidates worth sealing is a legitimate result of discovery.
 No party may treat a negative result as a reason to keep searching the same sample.
+The `BUILDER` declares such a completion and the `DELEGATE` accepts it. Deleting or
+publishing the project's material at closure is for the `OWNER` to decide
+(`QROS-GATE-OWNER-RETAINED`).
 
 ### `QROS-PURPOSE-NO-CORRECTNESS-GUARANTEE`
 QROS reduces specific, named failure modes (`QROS-THREAT-VOCABULARY`). It does not
@@ -61,14 +70,19 @@ Highest first:
 
 1. a decision of the `OWNER`, or a decision of the `DELEGATE` within its delegated
    scope (`QROS-GATE-DELEGATED`), or a hard research invariant — a lockbox or one-shot
-   holdout, immutable sealed artifacts, run outputs and decision records, declared
-   outcome blindness. An `OWNER` decision overrides a `DELEGATE` decision. A
-   `DELEGATE` decision never overrides a hard invariant.
+   holdout, immutable sealed artifacts, run outputs and decision records, read-only
+   discipline, no writes to source repositories, declared outcome blindness. An
+   `OWNER` decision overrides a `DELEGATE` decision. A `DELEGATE` decision never
+   overrides a hard invariant, and it changes an active sealed preregistration only
+   through change control (`QROS-CHANGE-LABELS`).
 2. an active sealed preregistration for the research in hand. It MAY be stricter than
    this specification.
 3. this specification.
 4. project-local workflow or convenience instructions.
-5. tool and model defaults.
+5. global instruction files, and tool and model defaults.
+
+Only ranks 1 and 2 can add an obligation this specification does not carry, and rank 2
+only for the research it governs.
 
 ### `QROS-AUTHORITY-CROSS-SCOPE-CONFLICT`
 A conflict this ordering does not settle MUST be halted and reported to the party
@@ -99,11 +113,20 @@ own session. It:
 - decides the delegated gates (`QROS-GATE-DELEGATED`), informed by the `BUILDER`;
 - accepts work by reproduction (`QROS-ACCEPT-REPRODUCTION-FIRST`);
 - routes work;
+- writes messages whose only content is an authorization (`QROS-MESSAGE-CONTENT`);
 - designs on request.
 
-It MUST NOT build, MUST NOT write to a project's records, and MUST NOT set a research
-agenda. It sends decisions, grants and findings. The role is optional: where no
-`DELEGATE` is appointed, the `OWNER` holds the delegated gates.
+It MUST NOT build, MUST NOT write in a project's repository or records, and MUST NOT
+set a research agenda. It sends decisions, grants and findings. It does not send
+agendas, lists of questions or prescriptions of method. A HOLD names its blockers; it
+does not plan the repair. The role is optional: where no `DELEGATE` is appointed, the
+`OWNER` holds the delegated gates.
+
+### `QROS-ROLE-DELEGATE-MECHANICAL-WORK`
+The `DELEGATE` MAY hand its mechanical work to subagents: reproduction, compilation, and
+edits to files it owns. Judgement, instructions, decisions and acceptance remain the
+`DELEGATE`'s own. What a subagent returns is governed by
+`QROS-ROLE-SUBAGENT-NOT-INDEPENDENT`.
 
 ### `QROS-ROLE-BUILDER`
 The `BUILDER` designs, implements, tests, executes authorized runs and keeps the
@@ -176,8 +199,10 @@ performance claims only, not implementation facts.
 
 ### `QROS-AXIS-TRIAL-ACCOUNTING`
 The project's declared counting scheme — trials, variants, deflation. The count lives
-in one declared place. A count that is unknown is recorded as unknown. No adjusted
-statistic may be computed against an invented count.
+in one declared place: the sample-reuse declaration (`QROS-REUSE-DECLARE-BEFORE-USE`)
+and the preregistration (`QROS-PREREG-CONTENT`). A count that is unknown is recorded as
+unknown. No adjusted statistic may be computed against an invented count. Where an
+accounting question is still open, it is decided before any S4 verdict depends on it.
 
 ### `QROS-AXIS-OUTCOME-EXPOSURE`
 Exposure is recorded per object and per party.
@@ -188,6 +213,12 @@ Exposure is monotonic:
 - once revealed, never regressed;
 - a missing record means `UNKNOWN`, never `NONE`;
 - failing to record an exposure is itself a defect.
+
+### `QROS-EXPOSURE-LEDGER-ON-NEED`
+A separate exposure ledger is kept only when blinding, contamination or the state of a
+reveal has to be tracked on its own. Without that need, no such ledger is created. The
+exposure itself is recorded either way (`QROS-EXPOSURE-MONOTONIC`): this rule limits a
+separate ledger, not the recording.
 
 ---
 
@@ -214,7 +245,9 @@ A claim of independence names which dimensions hold. Silence about a dimension m
 ## 5. Lifecycle
 
 ### `QROS-LIFECYCLE-STAGES`
-`S0 FRAME → S1 DESIGN+SEAL → S2 BUILD → S3 RUN → S4 VERDICT → STOP`.
+`(SCOUT) → S0 FRAME → S1 DESIGN+SEAL → S2 BUILD → S3 RUN → S4 VERDICT → STOP`.
+
+The scout stage, in parentheses, is optional (`QROS-SCOUT-OPTIONAL-SEARCH`).
 
 ### `QROS-LIFECYCLE-TERMINATES`
 `STOP` is terminal. A stage MUST NOT be re-entered because further work is imaginable.
@@ -227,19 +260,107 @@ work runs build, check and record, and emits only what its lane permits. Work th
 cannot produce a durable claim, cannot expose a reserved sample and cannot cause an
 unsafe action needs nothing beyond ordinary engineering practice.
 
+### `QROS-MEASUREMENT-SEALED-BRIEF`
+A one-shot measurement MAY be carried out under a sealed brief rather than within a
+project, provided it requires no repository and touches no lockbox or one-shot holdout
+(`QROS-REUSE-LOCKBOX`). In that form:
+
+- the brief is the preregistration. It fixes the parameters, the cost arithmetic
+  (`QROS-S0-COST-ARITHMETIC-FIRST`), the run gate, and a verdict rule whose outcomes
+  are research statuses (`QROS-VERDICT-VOCABULARY`);
+- the digest of the brief is its seal, and that seal covers the brief alone. This is
+  the form's exception to the manifest of `QROS-PREREG-SEAL-BEFORE-EXPOSURE`;
+- the code and data identities that the brief does not itself fix are recorded by
+  digest in the report folder;
+- the record is the `BUILDER`'s report folder, every file of which carries a digest;
+- the decision record is the `DELEGATE`'s log (`QROS-RECORD-DECISION-LOG-APPEND-ONLY`).
+
+With a standing authorization from the `OWNER`, the `BUILDER` MAY run as a background
+agent of the `DELEGATE`'s session. Such a `BUILDER` is not independent of the
+`DELEGATE` (`QROS-ROLE-SUBAGENT-NOT-INDEPENDENT`, `QROS-ROLE-SELF-CERTIFICATION`).
+The acceptance of its work is labelled a mechanical reproduction, and no `OWNER` gate
+relies on a positive result from it until that result has been confirmed by a
+separate top-level session or by an external reviewer.
+
+Where a register exists (`QROS-RECORD-CLOSURE-REGISTER`), the measurement's register
+rows are written within a declared period: seven days unless a configuration sets a
+shorter one. Until they are written, the `DELEGATE`'s log serves as the exposure
+record, and a clean-window statement (`QROS-S0-CLEAN-WINDOW`) consults both.
+
+### `QROS-SCOUT-OPTIONAL-SEARCH`
+A scout is an optional exploratory search that comes before S0 and builds nothing. Its
+instruction states a budget and a reserved-sample rule, and the scout stays within
+both. The scout:
+
+- keeps a log of what it exposes;
+- writes only to a declared location outside every project;
+- opens no project, creates no repository and writes no register record
+  (`QROS-RECORD-CLOSURE-REGISTER`).
+
+The first line of its hand-back names the decision it needs. Everything it exposed is
+entered in the exposure record (`QROS-EXPOSURE-MONOTONIC`).
+
+### `QROS-SCOUT-FAMILY-STOP`
+A family is the set of candidate objects that rest on one mechanism
+(`QROS-S0-DISCOVERY`). Whether a round belongs to a family is decided by the
+`DELEGATE`, on the evidence `QROS-S0-ANTI-REVIVAL` names; giving a family a new name
+does not restart its count. Once two search rounds in one family, scouts or otherwise,
+have each ended with no candidate surviving refutation, the family's state is
+`PAUSED`. Another round in that family starts only on an `OWNER` decision that has
+been recorded. Two is a ceiling, and a configuration MAY set a lower count.
+
 ### `QROS-S0-DISCOVERY`
 Discovery belongs to S0; it is not a separate stage.
 
 - Work from mechanism, to family, to candidate object.
 - Never commission "N strategies".
 - There is no candidate-count target.
-- At S0 the `BUILDER` states the mechanism, rival explanations and kill criteria, and
+- At S0 the `BUILDER` states the mechanism, rival explanations and kill criteria,
+  together with the payer (`QROS-S0-STRUCTURAL-PAYER`), the cost arithmetic
+  (`QROS-S0-COST-ARITHMETIC-FIRST`) and the clean window (`QROS-S0-CLEAN-WINDOW`), and
   the `DELEGATE` decides `RESEARCH | PARK | REJECT`.
+
+### `QROS-S0-STRUCTURAL-PAYER`
+The frame identifies who has to take the other side of the position and why that party
+is unable or unwilling to avoid paying for it. Four kinds of payer are admissible:
+
+- a risk for which the holder is compensated;
+- a flow that is forced or mandated, at a time or price known in advance;
+- a demand for immediacy that pays the liquidity provider;
+- an advantage in information or speed that the `BUILDER` is able to demonstrate.
+
+If the only payer offered is a market assumed to misprice and a researcher assumed to
+forecast better, no project opens. Such a candidate can at most be measured, as
+exploratory work that costs nothing.
+
+### `QROS-S0-COST-ARITHMETIC-FIRST`
+No data is read until the frame has stated:
+
+- the venue;
+- the round-trip cost at the size intended, made up of fees, spread and slippage, and
+  given separately for maker and taker execution where both are possible;
+- the gross return the mechanism can plausibly earn, and the source of that figure.
+
+The bar is a plausible gross of at least three times the round-trip cost. A candidate
+whose gross cannot clear the bar is `REJECT`; the reason is recorded, and no outcome
+data is read. That rejection is lifted only by a written `DELEGATE` decision that
+names what alters the arithmetic.
+
+The multiple is three. A configuration MAY raise it. A lower multiple holds for a
+single object only, and only by a written `DELEGATE` decision giving its reasons or by
+a later seal.
+
+### `QROS-S0-CLEAN-WINDOW`
+Using the exposure record and the sample-reuse declarations, the frame lists every
+window of the same market and data stream that the family has already exposed. It
+then either names a clean window in which the candidate can be confirmed, or states
+that confirmation is possible only prospectively, from a seal onward. If it can do
+neither, the candidate is `PARK`.
 
 ### `QROS-S0-ANTI-REVIVAL`
 Changing the instrument, lookback, threshold, wrapper, holding period, scaling or
-announcement family does not, by itself alone, make a candidate new. Equivalence is
-judged on mechanical overlap evidence.
+announcement family does not, by itself alone, make a candidate new. Whether two
+candidates are equivalent is decided by the `DELEGATE`, on mechanical overlap evidence.
 
 ### `QROS-S0-POINT-IN-TIME-FIRST`
 Before design effort, confirm that every load-bearing input can be reconstructed as it
@@ -275,7 +396,8 @@ A preregistration states:
 ### `QROS-PREREG-SEAL-BEFORE-EXPOSURE`
 The seal precedes any exposure of the outcome it governs. The seal is a digest manifest
 over the preregistration and the code and data identities that define the object under
-test.
+test. Its digests are cryptographic: SHA-256 or stronger. The preregistration
+validators run first; the `DELEGATE` reproduces their result and then seals.
 
 ### `QROS-PREREG-RESOLVABILITY`
 Before a one-shot trial is spent, show the admissible sample size and the minimum
@@ -334,7 +456,7 @@ The run gate is mechanical. It checks only what is material:
 - runner safety;
 - replay, where relevant;
 - outcome-access state;
-- a live grant.
+- a live one-shot grant.
 
 A green gate lets the `DELEGATE` authorize the run. No model review re-checks anything
 a machine decides.
@@ -376,7 +498,9 @@ A verdict has two parts:
 - a disposition: `RUN_TO_VERDICT | CLOSED_PRE_OUTCOME | PARKED_PRE_OUTCOME |
   NOT_STANDALONE`.
 
-No other verdict vocabulary is used. When in doubt, `not_promoted`.
+Where a register exists (`QROS-RECORD-CLOSURE-REGISTER`), the research status is that
+register's status field. No other verdict vocabulary is used. When in doubt,
+`not_promoted`.
 
 ### `QROS-VERDICT-RECORD`
 Each verdict entry in the decision record names:
@@ -572,11 +696,14 @@ same strategy renamed, is not a new question.
 ### `QROS-COST-BUDGET`
 Every control MUST reduce a concrete research risk by more than it costs in time,
 tokens, complexity or maintenance; otherwise simplify it or remove it. Do not add a
-control because another control failed.
+control because another control failed. Add no meta-controls, that is, no control whose
+object is another control.
 
 Work inline by default. Parallel multi-agent fan-out earns its cost only where
 adversarial coverage can change a decision:
-- mechanism search at S0;
+- mechanism search by a scout or at S0, inside the scout's budget and the family stop
+  (`QROS-SCOUT-OPTIONAL-SEARCH`, `QROS-SCOUT-FAMILY-STOP`), and the overlap search for
+  anti-revival (`QROS-S0-ANTI-REVIVAL`);
 - a leakage hunt before S3;
 - a red-team of a consequential claim at S4;
 - a project exhaustion audit.
@@ -605,7 +732,8 @@ The `DELEGATE` decides the following, informed by the `BUILDER`:
 - statistical reveal;
 - the S4 verdict;
 - promotion, falsification, retirement and closure;
-- scope and methodology changes;
+- scope and methodology changes, covering samples, labels, missing-data policy, costs,
+  primary definitions, and exposure and trial accounting;
 - data access beyond a grant, where it costs nothing and needs no credentials;
 - local merges.
 
@@ -628,11 +756,12 @@ Where write permission is ambiguous, the restrictive reading applies: stop and a
 
 ### `QROS-STATE-CURRENT-ARTIFACT`
 A project keeps one current-state artifact, rewritten and never appended, at every
-checkpoint. It fits on one screen. It holds, as relevant:
+checkpoint. It fits on one screen; about 60 lines is a guide, not a limit. It holds, as
+relevant:
 
 - the question and stage;
 - active lines of work;
-- live grants;
+- live grants, or `NONE`;
 - dated live obligations;
 - outcome exposure;
 - open blockers;
@@ -660,7 +789,7 @@ Each entry records `id · UTC · decider · decision · evidence pointer`. Entri
 written when the event happens, never reconstructed from a later state. An event that
 cannot be established is `UNKNOWN`. A correction is a new entry that cites the old one.
 A binding message is recorded verbatim, with its sender, before it is acted on. A grant
-lives in exactly one place.
+lives in exactly one place. An existing append-only ledger MAY serve as this record.
 
 ### `QROS-RECORD-CURRENT-VS-HISTORICAL`
 Current state is rewritten; history is appended. The two are never merged.
@@ -695,6 +824,24 @@ The `DELEGATE` reproduces from the repository at that revision, never from the m
 After a merge or publication, the same checks run once on the revision readers will
 see. There is no completion token: the revision and the decision entry are the evidence.
 
+### `QROS-RECORD-CLOSURE-REGISTER`
+This rule applies where the adopter keeps a register of results across projects;
+whether one is kept is configuration (`QROS-CONFIG-CONFIGURABLE`). The `BUILDER` writes
+the project's register records before the closure checkpoint
+(`QROS-RECORD-CHECKPOINT`). They include one row for every object rejected or parked
+at S0, stating the condition under which it may reopen. The `DELEGATE` accepts the
+closure checkpoint only once the register's validator passes on that revision.
+
+### `QROS-MESSAGE-CONTENT`
+No header is required of every message: an instruction carries what its task needs.
+The recipient's role, its session, and the parties it must not be are stated only
+where independence matters (`QROS-INDEP-FOUR-KINDS`). Which model performs a task, and
+at what effort, is an execution choice and never a source of authority; a model MUST
+NOT be substituted silently. A decision message carries the decision, its scope, the
+grant id, and whether the grant is one-shot or standing. The checkpoint message is
+defined in `QROS-RECORD-CHECKPOINT`. The source of truth is the repository, not the
+conversation.
+
 ---
 
 ## 16. Change control
@@ -708,14 +855,15 @@ Every change made after seal carries exactly one label:
 | `DATA_FIX` | preserved; same lineage only when the change restores a frozen input rule | `BUILDER`; a new source, sample or missing-data rule is a methodology change |
 | `ANALYSIS_EXTENSION` | original seal and evidence unchanged; non-confirmatory; no rescue | `DELEGATE` |
 | `METHODOLOGY_CHANGE` | amendment or new seal; same lineage only before exposure | `DELEGATE` |
-| `HYPOTHESIS_CHANGE` | new preregistration, seal and lineage; no transfer as confirmation | `DELEGATE` |
+| `HYPOTHESIS_CHANGE` | new preregistration, seal and lineage; no transfer as confirmation; reuse disclosed | `DELEGATE` |
 
 No change reruns, amends or alters the trial count automatically.
 
 ### `QROS-CHANGE-CLASSIFY-BEFORE-APPLY`
 The label is assigned and recorded, with its evidence, before the change is applied.
 Where the sealed rule is ambiguous or absent, the change is a `METHODOLOGY_CHANGE`,
-not a fix.
+not a fix. The party making the change does not settle that question; it goes to the
+`DELEGATE`, who decides methodology changes (`QROS-CHANGE-LABELS`).
 
 ### `QROS-CHANGE-FIX-NOT-METHODOLOGY`
 A repair MUST NOT alter the question, decision rule, threshold, sample or metric,
@@ -765,7 +913,11 @@ The failure modes QROS addresses:
 - prose-only data rules;
 - invalid measurement;
 - unresolvable design;
-- governance cost exceeding risk.
+- governance cost exceeding risk;
+- edge without a payer;
+- cost-blind research;
+- exhausted confirmation sample;
+- unbounded search.
 
 The list is closed at each version.
 
@@ -796,7 +948,12 @@ A project MAY configure the following:
 - a review budget below the ceiling;
 - exposure and data classes;
 - the trial-accounting scheme;
-- artifact formats.
+- artifact formats;
+- whether a register of results exists, and which validator it has
+  (`QROS-RECORD-CLOSURE-REGISTER`);
+- a cost multiple above three (`QROS-S0-COST-ARITHMETIC-FIRST`);
+- a family-stop count below two (`QROS-SCOUT-FAMILY-STOP`);
+- a register period below seven days (`QROS-MEASUREMENT-SEALED-BRIEF`).
 
 ### `QROS-CONFIG-NON-OVERRIDABLE`
 No configuration weakens the following rules:
@@ -829,17 +986,20 @@ threat vocabulary and the retained-gate list are not configuration surfaces.
   `PURPOSE-NO-CORRECTNESS-GUARANTEE` · `PURPOSE-PRIORITIES`
 - **Authority:** `AUTHORITY-PRECEDENCE` · `AUTHORITY-CROSS-SCOPE-CONFLICT` ·
   `AUTHORITY-STALE-LOCAL-DOCS` · `AUTHORITY-STATE-NOT-AUTHORITY`
-- **Roles:** `ROLE-OWNER` · `ROLE-DELEGATE` · `ROLE-BUILDER` · `ROLE-BUILDER-AUTONOMY` ·
-  `ROLE-SINGLE-ACTIVE-BUILDER` · `ROLE-SELF-CERTIFICATION` ·
-  `ROLE-SUBAGENT-NOT-INDEPENDENT` · `ROLE-SAME-FAMILY-LIMIT` ·
-  `ROLE-VENDOR-BINDING-IS-CONFIG`
+- **Roles:** `ROLE-OWNER` · `ROLE-DELEGATE` · `ROLE-DELEGATE-MECHANICAL-WORK` ·
+  `ROLE-BUILDER` · `ROLE-BUILDER-AUTONOMY` · `ROLE-SINGLE-ACTIVE-BUILDER` ·
+  `ROLE-SELF-CERTIFICATION` · `ROLE-SUBAGENT-NOT-INDEPENDENT` ·
+  `ROLE-SAME-FAMILY-LIMIT` · `ROLE-VENDOR-BINDING-IS-CONFIG`
 - **Axes:** `AXES-THREE` · `AXES-NO-INFERENCE` · `AXIS-LANE` · `LANE-CLAIM-SCOPE` ·
-  `AXIS-TRIAL-ACCOUNTING` · `AXIS-OUTCOME-EXPOSURE` · `EXPOSURE-MONOTONIC`
+  `AXIS-TRIAL-ACCOUNTING` · `AXIS-OUTCOME-EXPOSURE` · `EXPOSURE-MONOTONIC` ·
+  `EXPOSURE-LEDGER-ON-NEED`
 - **Independence:** `INDEP-FOUR-KINDS` · `INDEP-REPLICATION-REQUIRES-EMPIRICAL` ·
   `INDEP-STATE-PER-DIMENSION`
 - **Lifecycle:** `LIFECYCLE-STAGES` · `LIFECYCLE-TERMINATES` ·
-  `LIFECYCLE-PROPORTIONALITY` · `S0-DISCOVERY` · `S0-ANTI-REVIVAL` ·
-  `S0-POINT-IN-TIME-FIRST` · `S2-LIGHT-LOOP`
+  `LIFECYCLE-PROPORTIONALITY` · `MEASUREMENT-SEALED-BRIEF` ·
+  `SCOUT-OPTIONAL-SEARCH` · `SCOUT-FAMILY-STOP` · `S0-DISCOVERY` ·
+  `S0-STRUCTURAL-PAYER` · `S0-COST-ARITHMETIC-FIRST` · `S0-CLEAN-WINDOW` ·
+  `S0-ANTI-REVIVAL` · `S0-POINT-IN-TIME-FIRST` · `S2-LIGHT-LOOP`
 - **Preregistration:** `PREREG-CONTENT` · `PREREG-SEAL-BEFORE-EXPOSURE` ·
   `PREREG-RESOLVABILITY` · `PREREG-KILL-REACHABILITY` ·
   `PREREG-METRIC-SCALE-CONSISTENCY` · `PREREG-VERDICT-RULE` ·
@@ -874,7 +1034,8 @@ threat vocabulary and the retained-gate list are not configuration surfaces.
 - **Records:** `STATE-CURRENT-ARTIFACT` · `STATE-NOT-BLIND` · `STATE-BLOCKER-ARTIFACT` ·
   `RECORD-DECISION-LOG-APPEND-ONLY` · `RECORD-CURRENT-VS-HISTORICAL` ·
   `RECORD-DURABLE-NOT-TRANSCRIPT` · `RECORD-DERIVED-NOT-COPIED` ·
-  `RECORD-PRESENT-AND-ABSENT` · `RECORD-REPRODUCE-COMMAND` · `RECORD-CHECKPOINT`
+  `RECORD-PRESENT-AND-ABSENT` · `RECORD-REPRODUCE-COMMAND` · `RECORD-CHECKPOINT` ·
+  `RECORD-CLOSURE-REGISTER` · `MESSAGE-CONTENT`
 - **Change control:** `CHANGE-LABELS` · `CHANGE-CLASSIFY-BEFORE-APPLY` ·
   `CHANGE-FIX-NOT-METHODOLOGY` · `CHANGE-DEFECT-IMPACT`
 - **Checks:** `CHECK-MACHINE-BEFORE-MODEL` · `CHECK-NON-VACUOUS`
@@ -905,6 +1066,78 @@ Retired identifiers are never reused.
 | `QROS-OWNER-GATE-LIST` | `QROS-GATE-OWNER-RETAINED`, `QROS-GATE-DELEGATED` |
 | `QROS-OWNER-REAL-RUN`, `QROS-OWNER-REVEAL`, `QROS-OWNER-DISPOSITION`, `QROS-OWNER-METHODOLOGY-CHANGE` | `QROS-GATE-DELEGATED` |
 | review dispatch, review brief, review attestation, `PASS_WITH_BACKLOG` | retired; acceptance is `QROS-ACCEPT-REPRODUCTION-FIRST` |
+
+## Appendix C — Changes in version 3
+
+Identifier policy: a rule that is extended or made more exact keeps its identifier and
+is listed as changed; a rule whose meaning is replaced is retired and its identifier is
+never reused; a new rule receives a new identifier.
+
+No safeguard of version 2.0.0 on evidence, sealing, exposure, authority, acceptance or
+change control is weakened.
+
+**What version 3 permits that version 2.0.0 did not**
+
+- the `DELEGATE` may hand mechanical work to subagents
+  (`QROS-ROLE-DELEGATE-MECHANICAL-WORK`);
+- parallel fan-out may also serve a scout's search and the overlap search for
+  anti-revival (`QROS-COST-BUDGET`);
+- an existing append-only ledger may serve as the decision record
+  (`QROS-RECORD-DECISION-LOG-APPEND-ONLY`);
+- a one-shot measurement may run from a sealed brief, with the exceptions that rule
+  states (`QROS-MEASUREMENT-SEALED-BRIEF`).
+
+**New identifiers**
+
+- `QROS-ROLE-DELEGATE-MECHANICAL-WORK`
+- `QROS-EXPOSURE-LEDGER-ON-NEED`
+- `QROS-MEASUREMENT-SEALED-BRIEF`
+- `QROS-SCOUT-OPTIONAL-SEARCH`
+- `QROS-SCOUT-FAMILY-STOP`
+- `QROS-S0-STRUCTURAL-PAYER`
+- `QROS-S0-COST-ARITHMETIC-FIRST`
+- `QROS-S0-CLEAN-WINDOW`
+- `QROS-RECORD-CLOSURE-REGISTER`
+- `QROS-MESSAGE-CONTENT`
+
+**Changed identifiers**
+
+- `QROS-PURPOSE-NEGATIVE-RESULTS-VALID` — states who declares and who accepts a
+  negative completion, and leaves deletion or publication at closure to the `OWNER`.
+- `QROS-AUTHORITY-PRECEDENCE` — adds two hard invariants, limits a `DELEGATE` change to
+  a sealed preregistration to change control, adds global instruction files to rank 5,
+  and lets only ranks 1 and 2 add obligations.
+- `QROS-ROLE-DELEGATE` — adds authorization-only messages, extends the writing ban to a
+  project's repository, bars agendas, question lists and method prescriptions, and
+  keeps a HOLD from planning the repair.
+- `QROS-AXIS-TRIAL-ACCOUNTING` — names the declared place, and requires an open
+  accounting question to be decided before an S4 verdict depends on it.
+- `QROS-LIFECYCLE-STAGES` — shows the optional scout stage before S0.
+- `QROS-S0-DISCOVERY` — points to the three new frame rules.
+- `QROS-S0-ANTI-REVIVAL` — names the `DELEGATE` as the judge of equivalence.
+- `QROS-PREREG-SEAL-BEFORE-EXPOSURE` — requires SHA-256 or a stronger digest, and
+  validators plus `DELEGATE` reproduction before sealing.
+- `QROS-RUN-GATE-MECHANICAL` — the last gate item is a live one-shot grant.
+- `QROS-VERDICT-VOCABULARY` — where a register exists, the research status is its
+  status field.
+- `QROS-COST-BUDGET` — adds the ban on meta-controls, and widens the first fan-out case
+  to scouts and anti-revival overlap.
+- `QROS-GATE-DELEGATED` — lists what scope and methodology changes cover.
+- `QROS-STATE-CURRENT-ARTIFACT` — gives about 60 lines as guidance, and records live
+  grants as `NONE` when there are none.
+- `QROS-RECORD-DECISION-LOG-APPEND-ONLY` — allows an existing append-only ledger to
+  serve.
+- `QROS-CHANGE-LABELS` — a `HYPOTHESIS_CHANGE` discloses reuse.
+- `QROS-CHANGE-CLASSIFY-BEFORE-APPLY` — keeps the 2.0.0 rule that such a change is a
+  `METHODOLOGY_CHANGE`, and sends the question to the `DELEGATE`, not the party making
+  the change.
+- `QROS-THREAT-VOCABULARY` — adds four failure modes, for eighteen in all.
+- `QROS-CONFIG-CONFIGURABLE` — adds the register, the cost multiple, the family-stop
+  count and the register period.
+
+**Retired identifiers**
+
+None.
 
 ## Specification change policy
 
