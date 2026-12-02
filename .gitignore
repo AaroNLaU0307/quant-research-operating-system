@@ -10,3 +10,5 @@ Thumbs.db
 # See examples/synthetic-study/STUDY.md for the commands that produce them.
 examples/synthetic-study/data/
 examples/synthetic-study/frozen_result.json
+examples/synthetic-study-v3/data/
+examples/synthetic-study-v3/out/

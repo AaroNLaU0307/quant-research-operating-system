@@ -1,0 +1,41 @@
+{
+  "manifest_id": "MANIFEST_SYNTHETIC_002",
+  "prereg_ref": "PREREG_SYNTHETIC_002 version 1",
+  "sealed_at": "2000-01-05T15:00:00Z",
+  "digest_rule": "Every digest is SHA-256, written as 64 lowercase hexadecimal characters, of a file's bytes after each CRLF pair (bytes 0x0D 0x0A) is replaced by LF (0x0A). A checkout that gives a text file CRLF line endings therefore gives the same digest. With the standard library: read the file in binary mode, replace b'\\r\\n' by b'\\n', and pass the result to hashlib.sha256.",
+  "preregistration_part": "For 03-preregistration.yaml the digest covers the bytes, after the CRLF rule, from the start of the file up to and including the newline that ends the line before the first line that begins with 'seal:'. The seal block is left out because it carries this manifest's own digest.",
+  "manifest_digest_rule": "This manifest's own digest is the SHA-256 of this whole file under the same CRLF rule. The preregistration's seal block, the seal entry E-4 and the grant entry E-5 of the decision log carry it.",
+  "data_rule": "The two data files are not committed. generate.py writes them from its seed; the digests below are of the files it writes.",
+  "entries": [
+    {
+      "path": "03-preregistration.yaml",
+      "covers": "preregistration",
+      "sha256": "b00ce82d9106a044e621bd5f577a916fa5ba4a8f6d9c87743ef88b0bed2afbfe"
+    },
+    {
+      "path": "generate.py",
+      "covers": "code",
+      "sha256": "36f1eaca1d645ad1f3db8f92b16af764eadfc63b92baca8a7cd72876bf1a0a6b"
+    },
+    {
+      "path": "runner.py",
+      "covers": "code",
+      "sha256": "d4884214b017865dd26bed3efde8820f5b133fac3fd313478fb12c149cafe7b4"
+    },
+    {
+      "path": "verdict.py",
+      "covers": "code",
+      "sha256": "9a1e1cfa74f7617be667ac46f6c818de819d4a3dd76cbad9f0a71b09f06995ac"
+    },
+    {
+      "path": "data/development.csv",
+      "covers": "data",
+      "sha256": "c0a9cdd7f21b7c9ee3f0e9a997da81a19ec6f7ef8636402c700a09fe69587b88"
+    },
+    {
+      "path": "data/confirmation.csv",
+      "covers": "data",
+      "sha256": "566194ee055137a51387261de83db04ba3624a6f21e811b0448e719da4f7882c"
+    }
+  ]
+}

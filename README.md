@@ -10,7 +10,7 @@ The repository holds:
 - a **specification**;
 - **artifact templates**;
 - **schemas** that enforce the templates;
-- one **fully synthetic worked example**.
+- two **fully synthetic worked examples**: one under version 3, one from the v1 era.
 
 It is not a trading system.
 
@@ -125,6 +125,36 @@ Review is bounded:
 | Current state / history | One page, rewritten, says where the work stands. One append-only log says what was decided, by whom, and on what evidence. |
 | Retained / delegated authority | Irreversible, external and financial actions stay with the human Owner. |
 
+## The worked example (version 3)
+
+[`examples/synthetic-study-v3/`](examples/synthetic-study-v3/STUDY.md) takes one
+fabricated `FULL`-lane project once through the version 3 lifecycle, on **entirely
+fabricated, deterministically generated data**. It shows:
+
+- a scout round that hands back two candidates;
+- S0: one candidate rejected on its cost arithmetic before any data is read, the
+  other opened with a payer, the arithmetic and a clean window;
+- S1: a preregistration sealed by a digest manifest, with a verdict rule, a validity
+  check that can fail, a kill condition and resolvability;
+- S2 and S3: the build, a checkpoint, a run gate printed by a script, a one-shot
+  grant and the run;
+- S4: the verdict computed by the function the preregistration names, after the
+  Delegate's acceptance with each claim labelled `REPRODUCED`, `REASONED` or
+  `SELF-REPORTED`;
+- STOP: the final state page and the register rows.
+
+| | |
+|---|---|
+| Runner's primary, net mean per trade | **1.680390** u |
+| Independent recomputation | **1.680390** u |
+| Sealed threshold | **6.0** u |
+| Final status | **`not_promoted`** |
+
+One command, `reproduce.py`, rechecks all of it; see [STUDY.md](examples/synthetic-study-v3/STUDY.md).
+
+**Nothing here is alpha.** The data come from a synthetic process fixed in advance
+with a mean net return of 3.0 u per trade, below the threshold by design.
+
 ## The worked example (v1-era)
 
 [`examples/synthetic-study/`](examples/synthetic-study/STUDY.md) runs a whole study on
@@ -164,6 +194,7 @@ templates/                  preregistration, research state, decision log, backl
                             scout instruction
 schemas/                    JSON Schema (2020-12) enforcing the templates and the
                             closed vocabularies
+examples/synthetic-study-v3/ the version 3 worked study, scout to stop, fully synthetic
 examples/synthetic-study/   one worked study, end to end, fully synthetic (v1-era)
 docs/                       rationale, threat model, adoption guide
 retired/v1/                 v1 review dispatch, brief and attestation artifacts;
@@ -172,7 +203,11 @@ retired/v1/                 v1 review dispatch, brief and attestation artifacts;
 
 ## Quick start
 
-To reproduce the example (standard library only; no dependencies, no network, no
+To reproduce the version 3 example, run `reproduce.py` in
+`examples/synthetic-study-v3/` with the same interpreter as the commands below. It
+ends `SUMMARY every step agrees` and exits 0, or exits non-zero on any difference.
+
+To reproduce the v1-era example (standard library only; no dependencies, no network, no
 committed data):
 
 ```bash
