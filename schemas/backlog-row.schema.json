@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "backlog-row.schema.json",
   "title": "QROS blocker / backlog row",
-  "description": "Validates a single row of templates/backlog.md (QROS 2.0.0). Enforces QROS-BLOCKER-CLASSES, QROS-BLOCKER-ADMISSION, QROS-REVIEW-SELF-REPORTED-NOT-BLOCKING and QROS-BLOCKER-CLOSED-STAYS-CLOSED. Three genuinely different row shapes are discriminated on `class` rather than merged, so that a non-blocking backlog row is never required to carry a fabricated threat class or failure path, and a transport failure is never recorded as a finding against the work.",
+  "description": "Validates a single row of templates/backlog.md (QROS 3.0.0). Enforces QROS-BLOCKER-CLASSES, QROS-BLOCKER-ADMISSION, QROS-REVIEW-SELF-REPORTED-NOT-BLOCKING and QROS-BLOCKER-CLOSED-STAYS-CLOSED. Three genuinely different row shapes are discriminated on `class` rather than merged, so that a non-blocking backlog row is never required to carry a fabricated threat class or failure path, and a transport failure is never recorded as a finding against the work.",
 
   "type": "object",
   "required": ["id", "class", "status"],

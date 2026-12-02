@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "preregistration.schema.json",
   "title": "QROS preregistration",
-  "description": "Validates templates/preregistration.yaml instances (QROS 2.0.0). Enforces the presence of what QROS-PREREG-CONTENT requires, including QROS-PREREG-VERDICT-RULE, QROS-PREREG-RESOLVABILITY, QROS-PREREG-VALIDITY-CHECKS, QROS-PREREG-ENFORCED-DATA-RULES and QROS-PRESEAL-CONTRIBUTION-RECORDED; also QROS-PREREG-SEAL-BEFORE-EXPOSURE, QROS-PREREG-KILL-REACHABILITY, QROS-PREREG-METRIC-SCALE-CONSISTENCY (presence, not scientific adequacy), QROS-PREREG-RECHECK-AFTER-AMENDMENT, QROS-PREREG-LINEAGE, QROS-AXIS-LANE, QROS-AXIS-TRIAL-ACCOUNTING and QROS-AXIS-OUTCOME-EXPOSURE. Validates structure and declared invariants only; it does not and cannot judge whether a hypothesis is sensible, a threshold reasonable, or a resolvability calculation correct.",
+  "description": "Validates templates/preregistration.yaml instances (QROS 3.0.0; an instance that declares a 2.x.y schema_version validates exactly as it did under QROS 2.0.0). Enforces the presence of what QROS-PREREG-CONTENT requires, including QROS-PREREG-VERDICT-RULE, QROS-PREREG-RESOLVABILITY, QROS-PREREG-VALIDITY-CHECKS, QROS-PREREG-ENFORCED-DATA-RULES and QROS-PRESEAL-CONTRIBUTION-RECORDED; also QROS-PREREG-SEAL-BEFORE-EXPOSURE, QROS-PREREG-KILL-REACHABILITY, QROS-PREREG-METRIC-SCALE-CONSISTENCY (presence, not scientific adequacy), QROS-PREREG-RECHECK-AFTER-AMENDMENT, QROS-PREREG-LINEAGE, QROS-AXIS-LANE, QROS-AXIS-TRIAL-ACCOUNTING and QROS-AXIS-OUTCOME-EXPOSURE. Validates structure and declared invariants only; it does not and cannot judge whether a hypothesis is sensible, a threshold reasonable, or a resolvability calculation correct.",
 
   "type": "object",
   "additionalProperties": false,
@@ -43,7 +43,7 @@
   },
 
   "properties": {
-    "schema_version": { "type": "string", "pattern": "^2\\.[0-9]+\\.[0-9]+$" },
+    "schema_version": { "type": "string", "pattern": "^[23]\\.[0-9]+\\.[0-9]+$" },
     "prereg_id": { "$ref": "common.schema.json#/$defs/Identifier" },
     "prereg_version": { "type": "integer", "minimum": 1 },
     "project_id": { "$ref": "common.schema.json#/$defs/Identifier" },
@@ -299,7 +299,7 @@
     },
 
     "trial_accounting": {
-      "description": "QROS-AXIS-TRIAL-ACCOUNTING. The project's declared counting scheme; the count lives in one declared place. QROS prescribes no counting formula. An unknown count is recorded as UNKNOWN and no adjusted statistic is computed against an invented count.",
+      "description": "QROS-AXIS-TRIAL-ACCOUNTING. The project's declared counting scheme; the count lives in one declared place: the sample-reuse declaration and this preregistration. An open accounting question is decided before any S4 verdict depends on it. QROS prescribes no counting formula. An unknown count is recorded as UNKNOWN and no adjusted statistic is computed against an invented count.",
       "type": "object",
       "additionalProperties": false,
       "required": ["planned_comparison_count", "family_definition", "adjustment_method"],
@@ -401,7 +401,7 @@
     },
 
     "seal": {
-      "description": "QROS-PREREG-SEAL-BEFORE-EXPOSURE and QROS-PREREG-LINEAGE. The seal is a digest manifest over the preregistration and the code and data identities that define the object under test; it precedes any exposure of the outcome it governs. Sealing is a delegated decision (QROS-GATE-DELEGATED), so the sealer is never the BUILDER. A seal is not authorization to run (QROS-RUN-SEAL-NOT-AUTHORIZATION).",
+      "description": "QROS-PREREG-SEAL-BEFORE-EXPOSURE and QROS-PREREG-LINEAGE. The seal is a digest manifest over the preregistration and the code and data identities that define the object under test; it precedes any exposure of the outcome it governs. Its digests are SHA-256 or stronger; the preregistration validators run first, and the DELEGATE reproduces their result before sealing. Sealing is a delegated decision (QROS-GATE-DELEGATED), so the sealer is never the BUILDER. A seal is not authorization to run (QROS-RUN-SEAL-NOT-AUTHORIZATION).",
       "type": "object",
       "additionalProperties": false,
       "required": ["state"],
@@ -462,6 +462,16 @@
         "required": ["seal", "resolvability"]
       },
       "then": { "properties": { "resolvability": { "properties": { "resolvable": { "const": true } } } } }
+    },
+    {
+      "description": "QROS-PREREG-SEAL-BEFORE-EXPOSURE as of QROS 3.0.0: the digests of a seal are SHA-256 or stronger. Applied only to an instance that declares a 3.x.y schema_version; a 2.x.y instance validates exactly as before. The schema checks the length of the seal's manifest digest (at least 64 hex characters, the length of a SHA-256 digest), not the strength of the algorithm that produced it.",
+      "if": {
+        "properties": { "schema_version": { "pattern": "^3\\." } },
+        "required": ["schema_version"]
+      },
+      "then": {
+        "properties": { "seal": { "properties": { "manifest_digest": { "minLength": 64 } } } }
+      }
     }
   ]
 }

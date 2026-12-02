@@ -1,6 +1,6 @@
 # Why QROS looks like this
 
-Explanatory. [SPEC.md](../SPEC.md) (v2.0.0) is the only normative source; where
+Explanatory. [SPEC.md](../SPEC.md) (v3.0.0) is the only normative source; where
 this document and the specification differ, the specification governs.
 Identifiers like `QROS-BLIND-ON-DEMAND` are pointers into it, not restatements.
 
@@ -184,6 +184,54 @@ standing (`QROS-RUN-SEAL-NOT-AUTHORIZATION`). A standing grant lets the
 checks those identities and fails closed (`QROS-RUN-GATE-MECHANICAL`,
 `QROS-RUN-FAIL-CLOSED`). A one-shot grant is consumed write-ahead
 (`QROS-RUN-ONE-SHOT-WRITE-AHEAD`), or crash-and-retry becomes a way to peek.
+
+---
+
+## Why version 3 adds what it adds
+
+**A structural payer.** A return has to come from somebody. If the frame cannot
+say who takes the other side and why that party cannot or will not avoid paying,
+the only remaining story is that the market is wrong and the researcher is
+right, which is the story every overfitted result tells. Naming the payer at S0
+(`QROS-S0-STRUCTURAL-PAYER`) puts the economic argument before the evidence,
+where it can still stop a candidate cheaply.
+
+**Cost arithmetic before data.** Costs that are counted after a result is seen
+get argued down; costs counted before are just arithmetic. A coarse bar — a
+plausible gross of three times the round trip — removes a candidate that cannot
+pay its way before any data is read, so no sample is spent on it and no result
+is there to argue with (`QROS-S0-COST-ARITHMETIC-FIRST`).
+
+**A clean window.** A confirmation window that earlier work in the same family
+has already looked at is not a confirmation window. Listing the exposed windows
+at S0, and naming a clean one or a prospective plan, makes that visible before
+design effort is spent on a candidate that cannot be confirmed
+(`QROS-S0-CLEAN-WINDOW`).
+
+**A family stop.** Search is cheap and each round can look promising on its
+own. Without a bound, a family is searched until something passes by chance.
+Two rounds with no survivor pause the family, and only the `OWNER` restarts it
+(`QROS-SCOUT-FAMILY-STOP`); a new name does not reset the count, because a
+renamed search is the same search.
+
+**The sealed-brief form.** A whole project is more than a one-shot measurement
+needs, provided it requires no repository and touches no lockbox or one-shot
+holdout. The
+sealed brief keeps what matters — parameters, costs, a run gate and a verdict
+rule fixed before the run, and a digest as the seal — and drops the repository
+(`QROS-MEASUREMENT-SEALED-BRIEF`). Because the builder may then run inside the
+delegate's own session, the form says plainly that it is not independent and
+keeps `OWNER` gates from relying on its positive results until they are
+confirmed elsewhere.
+
+**What is not weakened, and what is newly permitted.** Version 3 relaxes no
+safeguard on evidence, sealing, exposure, authority, acceptance or change
+control (Appendix C of the specification). It newly permits a few things that
+cost effort without buying protection when forbidden: mechanical work handed to
+subagents by the `DELEGATE`, parallel search inside a scout's budget and for
+the anti-revival overlap search, an existing append-only ledger as the decision
+record, and the sealed-brief form.
+Each comes with the condition that keeps it from becoming a loophole.
 
 ---
 

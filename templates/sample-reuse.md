@@ -5,7 +5,7 @@
 > `QROS-REUSE-NEGATIVE-CONSUMES` · `QROS-AXIS-OUTCOME-EXPOSURE` ·
 > `QROS-AXIS-TRIAL-ACCOUNTING`.
 >
-> `../SPEC.md` is the sole normative source. Validated by
+> `../SPEC.md` (3.0.0) is the sole normative source. Validated by
 > `../schemas/sample-reuse-declaration.schema.json`.
 
 **Completed before the reuse happens**, not after. A declaration written after
@@ -14,7 +14,11 @@ the fact records what occurred; it does not discharge the obligation, and the
 
 One declaration per reuse. This is not a sample registry — the durable record of
 what a sample has absorbed lives in the project's trial accounting, and this
-document cites it rather than restating it.
+document cites it rather than restating it. The trial count lives in one
+declared place: this declaration and the preregistration
+(`QROS-AXIS-TRIAL-ACCOUNTING`). At S0 the frame consults these declarations,
+with the exposure record, to list the windows a family has already exposed
+(`QROS-S0-CLEAN-WINDOW`).
 
 ---
 

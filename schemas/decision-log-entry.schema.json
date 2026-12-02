@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "decision-log-entry.schema.json",
   "title": "QROS decision-log entry",
-  "description": "Validates a single entry of templates/decision-log.md (QROS 2.0.0). Enforces QROS-RECORD-DECISION-LOG-APPEND-ONLY (id, UTC, decider, decision, evidence pointer; corrections cite the entry they correct; a binding message is recorded verbatim with its sender), QROS-VERDICT-RECORD (decider, what was reproduced, whether an external review was called), QROS-VERDICT-VOCABULARY, QROS-GATE-OWNER-RETAINED, QROS-GATE-DELEGATED, QROS-GATE-NO-RELAY, QROS-GATE-NO-SELF-AUTHORIZATION, QROS-RUN-SEAL-NOT-AUTHORIZATION, QROS-RUN-ONE-SHOT-WRITE-AHEAD and QROS-CHANGE-CLASSIFY-BEFORE-APPLY. Append-only order is a property of the log file, not of one entry, and is checked outside this schema.",
+  "description": "Validates a single entry of templates/decision-log.md (QROS 3.0.0). Enforces QROS-RECORD-DECISION-LOG-APPEND-ONLY (id, UTC, decider, decision, evidence pointer; corrections cite the entry they correct; a binding message is recorded verbatim with its sender), QROS-VERDICT-RECORD (decider, what was reproduced, whether an external review was called), QROS-VERDICT-VOCABULARY, QROS-GATE-OWNER-RETAINED, QROS-GATE-DELEGATED, QROS-GATE-NO-RELAY, QROS-GATE-NO-SELF-AUTHORIZATION, QROS-RUN-SEAL-NOT-AUTHORIZATION, QROS-RUN-ONE-SHOT-WRITE-AHEAD and QROS-CHANGE-CLASSIFY-BEFORE-APPLY. Append-only order is a property of the log file, not of one entry, and is checked outside this schema.",
 
   "type": "object",
   "additionalProperties": false,
@@ -43,7 +43,7 @@
       "minLength": 1
     },
     "verbatim": {
-      "description": "A binding message, recorded verbatim with its sender before it is acted on.",
+      "description": "A binding message, recorded verbatim with its sender before it is acted on. A decision message carries the decision, its scope, the grant id, and whether the grant is one-shot or standing (QROS-MESSAGE-CONTENT).",
       "type": "object",
       "additionalProperties": false,
       "required": ["text", "sender", "received_utc", "channel"],
@@ -110,7 +110,7 @@
     },
 
     "seal": {
-      "description": "QROS-PREREG-SEAL-BEFORE-EXPOSURE and QROS-PREREG-LINEAGE.",
+      "description": "QROS-PREREG-SEAL-BEFORE-EXPOSURE and QROS-PREREG-LINEAGE. The specification requires the digests to be SHA-256 or stronger; this entry carries no version field, so the schema checks only the hex shape of the digest.",
       "type": "object",
       "additionalProperties": false,
       "required": ["prereg_ref", "manifest_ref", "manifest_digest", "parent_seal"],

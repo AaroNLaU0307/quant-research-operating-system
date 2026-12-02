@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# PREREGISTRATION — QROS 2.0.0 public template
+# PREREGISTRATION — QROS 3.0.0 public template
 #
 # Operationalizes: QROS-PREREG-CONTENT · QROS-PREREG-SEAL-BEFORE-EXPOSURE ·
 # QROS-PREREG-VERDICT-RULE · QROS-PREREG-RESOLVABILITY ·
@@ -17,7 +17,9 @@
 # Replace every one of them. Comments cite the rule a field serves.
 # ---------------------------------------------------------------------------
 
-schema_version: "2.0.0"
+# A 3.x.y version also has the schema check the length of the seal's manifest
+# digest (QROS-PREREG-SEAL-BEFORE-EXPOSURE).
+schema_version: "3.0.0"
 
 # --- identity -------------------------------------------------------------
 prereg_id: PREREG_SYNTHETIC_001
@@ -50,7 +52,8 @@ mechanism: >
   why an effect might exist; it is not evidence that it does
   (QROS-PURPOSE-MODEL-OUTPUT-NOT-EVIDENCE).
 
-rival_explanations:                    # stated at S0 (QROS-S0-DISCOVERY)
+rival_explanations:                    # stated at S0 (QROS-S0-DISCOVERY), in the
+                                       # frame (templates/frame.md)
   - A rival explanation that would produce the same observation.
 
 # --- estimand, metric and scale (QROS-PREREG-METRIC-SCALE-CONSISTENCY) ------
@@ -229,8 +232,10 @@ resolvability:
 
 # --- trial accounting (QROS-AXIS-TRIAL-ACCOUNTING) -------------------------
 # QROS prescribes no counting formula. Record the method THIS project declares.
-# The count lives in one declared place. An unknown count is written UNKNOWN;
-# no adjusted statistic is computed against an invented count.
+# The count lives in one declared place: the sample-reuse declaration
+# (templates/sample-reuse.md) and this preregistration. An unknown count is
+# written UNKNOWN; no adjusted statistic is computed against an invented count.
+# An open accounting question is decided before any S4 verdict depends on it.
 trial_accounting:
   planned_comparison_count: 1
   family_definition: >
@@ -305,15 +310,16 @@ design_contributions: []
 # --- seal (QROS-PREREG-SEAL-BEFORE-EXPOSURE, QROS-PREREG-LINEAGE) ----------
 # The seal is a digest manifest over this file and the code and data
 # identities that define the object under test. It precedes any exposure of
-# the outcome it governs. Sealing is decided by the DELEGATE, or by the OWNER
-# where none is appointed (QROS-GATE-DELEGATED). A seal is not authorization
-# to run (QROS-RUN-SEAL-NOT-AUTHORIZATION).
+# the outcome it governs. Its digests are SHA-256 or stronger. The
+# preregistration validators run first; the DELEGATE reproduces their result
+# and then seals, or the OWNER where none is appointed (QROS-GATE-DELEGATED).
+# A seal is not authorization to run (QROS-RUN-SEAL-NOT-AUTHORIZATION).
 seal:
   state: DRAFT                         # DRAFT | SEALED
   # --- required when state is SEALED ---
   # sealed_at: "2000-01-01T00:00:00Z"
   # manifest_ref: <path of the digest manifest>
-  # manifest_digest: <digest of the manifest>
+  # manifest_digest: <SHA-256 or stronger digest of the manifest, hex>
   # covers:
   #   preregistration: <path and digest of this file>
   #   code: <commit or digest of the runner>

@@ -14,7 +14,20 @@ The repository holds:
 
 It is not a trading system.
 
-**Version 2.0.0.** Version 2 replaces v1's review-dispatch machinery with:
+**Version 3.0.0.** Version 3 adds:
+
+- an optional scout stage before S0, with a stop rule for each family of ideas;
+- three conditions a candidate meets at S0: a structural payer, cost arithmetic done
+  before any data is read, and a clean confirmation window;
+- a one-shot measurement carried out under a sealed brief rather than within a
+  project, provided it requires no repository and touches no lockbox or one-shot
+  holdout;
+- an optional register of results kept across projects;
+- a rule on what a message between the parties carries.
+
+Every change against version 2.0.0 is listed in [SPEC.md](SPEC.md), Appendix C.
+
+**History.** Version 2 replaced v1's review-dispatch machinery with:
 
 - three roles;
 - acceptance by reproduction;
@@ -40,6 +53,9 @@ QROS targets failures that recur in quantitative research:
 - treating a builder's claim as evidence;
 - data rules that exist only in prose;
 - designs that can only ever return "unresolved";
+- an edge that no one has a reason to pay for, or that costs consume;
+- a confirmation window that earlier searching has already used;
+- searching that never stops;
 - governance that grows until it replaces the research.
 
 Each rule exists to make one of these expensive rather than convenient. The reasoning
@@ -51,7 +67,7 @@ is in [docs/threat-model.md](docs/threat-model.md).
 | role | who | does |
 |---|---|---|
 | `OWNER` | a human | holds the retained gates: spending, live capital, credentials, public release, destructive mutation; may override any delegated decision |
-| `DELEGATE` | appointed by the Owner, optional; may be an AI agent in its own session | decides the delegated gates (seal, run authorization, reveal, verdict, scope and methodology changes); accepts work by reproduction; never builds |
+| `DELEGATE` | appointed by the Owner, optional; may be an AI agent in its own session | decides the delegated gates (S0 decision, seal, run authorization, reveal, verdict, scope and methodology changes); accepts work by reproduction; MUST NOT build, MUST NOT write in a project's repository or records, and MUST NOT set a research agenda |
 | `BUILDER` | one per project | designs, implements, tests, runs authorized runs, keeps the records; autonomous under a standing authorization; never authorizes its own run, reveal or verdict |
 
 A retained gate is never granted through a relayed message. Where a Delegate and a
@@ -61,6 +77,9 @@ instead: reproduction-first acceptance and verdicts computed by a sealed rule.
 ## Lifecycle
 
 ```
+(SCOUT) ── optional, before any project: a budgeted search that builds nothing;
+   │       a family pauses after two rounds in which no candidate survives
+   ▼
 S0 FRAME ──► S1 DESIGN+SEAL ──► S2 BUILD ──► S3 RUN ──► S4 VERDICT ──► STOP
    │               │                │            │             │
    │               │                │            │             └─ tooling applies the sealed verdict
@@ -71,7 +90,9 @@ S0 FRAME ──► S1 DESIGN+SEAL ──► S2 BUILD ──► S3 RUN ──► 
    │               │                └─ implement · test · repair · replay; machine checks, not reviewers
    │               └─ preregistration with a verdict rule, resolvability (MDE vs the smallest effect
    │                  of interest), data rules enforced in code, validity checks; sealed by digest
-   └─ mechanism → family → candidate; anti-revival; point-in-time feasibility first
+   └─ mechanism → family → candidate; a structural payer; cost arithmetic before any
+      data is read (plausible gross ≥ 3 × round trip); a clean confirmation window;
+      anti-revival; point-in-time feasibility first
 ```
 
 At every research boundary the Builder writes a **checkpoint**:
@@ -80,7 +101,7 @@ At every research boundary the Builder writes a **checkpoint**:
 2. regenerate derived facts, or point to their source;
 3. run the reproduce command and a link check;
 4. commit;
-5. notify the Delegate with the revision.
+5. notify the Delegate with the checkpoint id and revision.
 
 The Delegate reproduces from the repository at that revision. Every statement is
 labelled `REPRODUCED`, `REASONED` or `SELF-REPORTED`, and a PASS lists what it
@@ -109,7 +130,8 @@ Review is bounded:
 [`examples/synthetic-study/`](examples/synthetic-study/STUDY.md) runs a whole study on
 **entirely fabricated, deterministically generated data**. It was produced under
 QROS 1.0, so its dispatch, brief and attestation files show retired machinery (see
-[V1_ERA.md](examples/synthetic-study/V1_ERA.md)). Its lesson holds unchanged in v2.
+[V1_ERA.md](examples/synthetic-study/V1_ERA.md)). Its lesson holds unchanged in v2
+and v3.
 
 | | |
 |---|---|
@@ -124,7 +146,7 @@ definition, without the builder's code or number, got a different answer; that
 discrepancy was the finding. The repaired result fell below the preregistered threshold.
 The threshold never moved.
 
-In v2 terms:
+In current terms:
 
 - the recomputation is the Delegate's `QROS-ACCEPT-REPRODUCTION-FIRST`;
 - the leak check that the shape checks lacked is a sealed validity check
@@ -138,7 +160,8 @@ second describes a synthetic process designed to sit below the threshold.
 ```
 SPEC.md                     the single normative source; every rule, stated once
 templates/                  preregistration, research state, decision log, backlog,
-                            sample-reuse declaration
+                            sample-reuse declaration, S0 frame, sealed brief,
+                            scout instruction
 schemas/                    JSON Schema (2020-12) enforcing the templates and the
                             closed vocabularies
 examples/synthetic-study/   one worked study, end to end, fully synthetic (v1-era)
@@ -181,6 +204,9 @@ adopt them.
   A control that costs more than the risk it removes is simplified or removed.
 - **Rigor that terminates.** Review is budgeted, negative results are complete work,
   and `STOP` is terminal.
+- **A payer, and the costs before the data.** At S0 a candidate names who pays for
+  the edge; before any data is read, its frame shows a plausible gross of at least
+  three times the round-trip cost.
 - **Resolvability before spending a trial.** For a return-stream claim, precision is set
   by calendar span. A design that can only return "unresolved" is redesigned or stopped
   before it consumes a sample.

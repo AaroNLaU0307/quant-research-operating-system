@@ -2,14 +2,14 @@
 
 What QROS defends against, how, and where the boundary sits.
 
-Explanatory. [SPEC.md](../SPEC.md) (v2.0.0) is the only normative source.
+Explanatory. [SPEC.md](../SPEC.md) (v3.0.0) is the only normative source.
 Identifiers are pointers into it.
 
 ---
 
 ## The threat vocabulary
 
-`QROS-THREAT-VOCABULARY` names fourteen failure modes and is **closed at each
+`QROS-THREAT-VOCABULARY` names eighteen failure modes and is **closed at each
 version**. Each maps to the rules that address it:
 
 | Threat | Addressed by |
@@ -28,9 +28,36 @@ version**. Each maps to the rules that address it:
 | invalid measurement | `QROS-PREREG-VALIDITY-CHECKS`, `QROS-S0-POINT-IN-TIME-FIRST` |
 | unresolvable design | `QROS-PREREG-RESOLVABILITY`, `QROS-PREREG-KILL-REACHABILITY`, `QROS-PREREG-METRIC-SCALE-CONSISTENCY` |
 | governance cost exceeding risk | `QROS-COST-BUDGET`, `QROS-REVIEW-NOT-ROUTINE`, `QROS-REVIEW-ROUND-BUDGET`, `QROS-COMPLETION-PROGRESSION` |
+| edge without a payer | `QROS-S0-STRUCTURAL-PAYER`, `QROS-S0-DISCOVERY` |
+| cost-blind research | `QROS-S0-COST-ARITHMETIC-FIRST`, `QROS-PREREG-CONTENT` |
+| exhausted confirmation sample | `QROS-S0-CLEAN-WINDOW`, `QROS-REUSE-DECLARE-BEFORE-USE`, `QROS-REUSE-NEW-SEAL-NO-REFRESH`, `QROS-EXPOSURE-MONOTONIC` |
+| unbounded search | `QROS-SCOUT-FAMILY-STOP`, `QROS-SCOUT-OPTIONAL-SEARCH`, `QROS-S0-ANTI-REVIVAL`, `QROS-COMPLETION-STOP-RULE` |
 
 Across all of them, exposure is monotonic (`QROS-EXPOSURE-MONOTONIC`): a
 missing record means `UNKNOWN`, never `NONE`.
+
+### The four failure modes added in version 3
+
+- **Edge without a payer.** A result with no one who has a reason to pay for it
+  is most likely noise that happened to fit. The frame names the payer and its
+  kind before the work starts (`QROS-S0-STRUCTURAL-PAYER`); a candidate whose
+  only payer is an assumed mispricing opens no project.
+- **Cost-blind research.** An edge measured before its costs are counted invites
+  a cost model chosen to fit the result. The round-trip cost and a plausible
+  gross are stated before any data is read, against a bar of three times the
+  cost (`QROS-S0-COST-ARITHMETIC-FIRST`); the preregistration then carries the
+  cost model (`QROS-PREREG-CONTENT`).
+- **Exhausted confirmation sample.** A window that the family has already
+  searched cannot confirm anything the search found. The frame lists the
+  exposed windows from the exposure record and the sample-reuse declarations,
+  and names a clean window or a prospective plan, or the candidate is parked
+  (`QROS-S0-CLEAN-WINDOW`); a new seal never refreshes a sample
+  (`QROS-REUSE-NEW-SEAL-NO-REFRESH`).
+- **Unbounded search.** Enough rounds in one family will produce a survivor by
+  chance. Two rounds with no survivor pause the family until the `OWNER`
+  decides otherwise, renaming the family does not reset the count
+  (`QROS-SCOUT-FAMILY-STOP`), and a scout works within a stated budget
+  (`QROS-SCOUT-OPTIONAL-SEARCH`).
 
 ### Why the vocabulary stays closed
 

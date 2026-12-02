@@ -8,18 +8,21 @@
 > `QROS-RUN-ONE-SHOT-WRITE-AHEAD` · `QROS-CHANGE-CLASSIFY-BEFORE-APPLY` ·
 > `QROS-CHANGE-DEFECT-IMPACT`.
 >
-> `../SPEC.md` is the sole normative source. Each entry validates against
-> `../schemas/decision-log-entry.schema.json`.
+> `../SPEC.md` (3.0.0) is the sole normative source. Each entry validates
+> against `../schemas/decision-log-entry.schema.json`.
 
 **Append-only.** Entries are never edited, reordered or removed. Each is written
 when the event happens, never reconstructed from a later state; an event that
 cannot be established is recorded as `UNKNOWN`. A correction is a **new** entry
 that cites the entry it corrects. The `BUILDER` is the only writer; the `OWNER`
 and the `DELEGATE` send decisions, which are recorded verbatim with their sender
-**before** they are acted on.
+**before** they are acted on. A decision message carries the decision, its
+scope, the grant id, and whether the grant is one-shot or standing
+(`QROS-MESSAGE-CONTENT`).
 
 A grant lives in exactly one place: its `grant` entry. The current-state
-artifact points here; it never restates a grant.
+artifact points here; it never restates a grant. An existing append-only ledger
+may serve as this record (`QROS-RECORD-DECISION-LOG-APPEND-ONLY`).
 
 ---
 
@@ -102,10 +105,13 @@ consumption:
 seal:
   prereg_ref:        <PREREG_ID and version>
   manifest_ref:      <path of the digest manifest>
-  manifest_digest:   <DIGEST>
+  manifest_digest:   <DIGEST>                # SHA-256 or stronger
   parent_seal:       <prior seal | NONE>
   resolvability_ref: <where resolvability was shown>
 ```
+
+The preregistration validators run first; the `DELEGATE` reproduces their result
+and then seals (`QROS-PREREG-SEAL-BEFORE-EXPOSURE`).
 
 ## `reveal`
 
@@ -170,7 +176,10 @@ disposition:
 
 Every change made after seal carries exactly one label, recorded with its
 evidence **before** the change is applied. Where the sealed rule is ambiguous or
-absent, the change is a `METHODOLOGY_CHANGE`, not a fix.
+absent, the change is a `METHODOLOGY_CHANGE`, not a fix; the party making the
+change does not settle that question, the `DELEGATE` does. A `HYPOTHESIS_CHANGE`
+discloses its reuse of earlier samples in `prior_evidence_disposition`
+(`QROS-CHANGE-LABELS`).
 
 ```yaml
 change:
@@ -200,6 +209,11 @@ never restores a sample's freshness (`QROS-REUSE-NEW-SEAL-NO-REFRESH`).
 Any other decision by that role: an S0 `RESEARCH | PARK | REJECT`, a local merge,
 a scope change, a delegated decision the `OWNER` takes back. Name the `gate`
 where one applies. An `OWNER` decision overrides a `DELEGATE` decision.
+
+Two of these are named by the S0 and scout rules. Lifting a `REJECT` on cost
+arithmetic is a written `DELEGATE` decision that names what alters the
+arithmetic (`QROS-S0-COST-ARITHMETIC-FIRST`). Another round in a `PAUSED`
+family starts only on a recorded `OWNER` decision (`QROS-SCOUT-FAMILY-STOP`).
 
 ## `correction`
 

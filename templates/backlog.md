@@ -6,8 +6,8 @@
 > `QROS-BLOCKER-CLOSED-STAYS-CLOSED` · `QROS-BLOCKER-EXPIRY` ·
 > `QROS-COMPLETION-NO-SPECULATIVE-BLOCKER`.
 >
-> `../SPEC.md` is the sole normative source. Each row validates against
-> `../schemas/backlog-row.schema.json`.
+> `../SPEC.md` (3.0.0) is the sole normative source. Each row validates
+> against `../schemas/backlog-row.schema.json`.
 
 **This file is the project's only blocker authority** (`QROS-BLOCKER-SINGLE-SET`).
 Other lists may exist for planning; none of them blocks.
@@ -42,7 +42,9 @@ threat class  optional tag from QROS-THREAT-VOCABULARY:
               STALE_CURRENT_STATE · DERIVED_FACT_DRIFT ·
               PRESENCE_ONLY_VALIDATION · UNPERSISTED_REVIEW ·
               PROSE_ONLY_DATA_RULES · INVALID_MEASUREMENT ·
-              UNRESOLVABLE_DESIGN · GOVERNANCE_COST_EXCEEDING_RISK
+              UNRESOLVABLE_DESIGN · GOVERNANCE_COST_EXCEEDING_RISK ·
+              EDGE_WITHOUT_A_PAYER · COST_BLIND_RESEARCH ·
+              EXHAUSTED_CONFIRMATION_SAMPLE · UNBOUNDED_SEARCH
 ```
 
 Only these two classes hold a project. An `ARCHITECTURE_LEVEL_BLOCKER` goes to

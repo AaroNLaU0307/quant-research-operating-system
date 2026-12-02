@@ -2,18 +2,19 @@
 
 > Operationalizes `QROS-STATE-CURRENT-ARTIFACT` · `QROS-STATE-NOT-BLIND` ·
 > `QROS-AUTHORITY-STATE-NOT-AUTHORITY` · `QROS-RECORD-CURRENT-VS-HISTORICAL` ·
-> `QROS-RECORD-DERIVED-NOT-COPIED`. `../SPEC.md` is the sole normative source.
+> `QROS-RECORD-DERIVED-NOT-COPIED`. `../SPEC.md` (3.0.0) is the sole normative
+> source.
 
 **Not outcome-blind.** This page may carry outcomes; a party that must stay blind
 receives a bundle, never this page (`QROS-STATE-NOT-BLIND`). It records state,
 never authority. Rewritten at every checkpoint, never appended; superseded facts
-are deleted, not annotated. One screen.
+are deleted, not annotated. One screen; about 60 lines is a guide, not a limit.
 
 | | |
 |---|---|
 | Updated | `<ISO8601_UTC>` · revision `<REV>` · by `<BUILDER party>` |
 | Question | `<one line>` — sealed text in `<PREREG_ID>` |
-| Stage | `S0_FRAME` / `S1_DESIGN_SEAL` / `S2_BUILD` / `S3_RUN` / `S4_VERDICT` / `STOP` |
+| Stage | `S0_FRAME` / `S1_DESIGN_SEAL` / `S2_BUILD` / `S3_RUN` / `S4_VERDICT` / `STOP`. The optional scout stage precedes any project and has no state page (`QROS-SCOUT-OPTIONAL-SEARCH`). |
 | Reproduce | `<the one reproduce command>` (`QROS-RECORD-REPRODUCE-COMMAND`) |
 
 ## Active lines
@@ -24,7 +25,8 @@ are deleted, not annotated. One screen.
 
 ## Live grants
 
-Pointers only; each grant lives in its decision-log entry.
+Pointers only; each grant lives in its decision-log entry. With no live grant,
+write `NONE`.
 
 | grant | mode | covers | state |
 |---|---|---|---|

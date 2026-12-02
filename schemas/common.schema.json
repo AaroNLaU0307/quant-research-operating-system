@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "common.schema.json",
   "title": "QROS shared definitions",
-  "description": "Closed vocabularies and shared primitives referenced by the other QROS 2.0.0 schemas. Enforces the vocabularies fixed by SPEC.md; defines no rule of its own. SPEC.md is the sole normative source. The v1 definitions, including the retired review-transport primitives, are frozen under retired/v1/schemas/ and are never used for new work.",
+  "description": "Closed vocabularies and shared primitives referenced by the other QROS 3.0.0 schemas. Enforces the vocabularies fixed by SPEC.md; defines no rule of its own. SPEC.md is the sole normative source. The v1 definitions, including the retired review-transport primitives, are frozen under retired/v1/schemas/ and are never used for new work.",
   "$defs": {
     "Identifier": {
       "description": "A durable identifier. Opaque to the schema; uniqueness is a project concern.",
@@ -70,9 +70,10 @@
       ]
     },
     "LifecycleStage": {
-      "description": "QROS-LIFECYCLE-STAGES. A project may alias these names in configuration, recorded (QROS-CONFIG-CONFIGURABLE); the canonical set is closed.",
+      "description": "QROS-LIFECYCLE-STAGES. SCOUT is the optional scout stage (QROS-SCOUT-OPTIONAL-SEARCH): it is optional and comes before any project. A project may alias these names in configuration, recorded (QROS-CONFIG-CONFIGURABLE); the canonical set is closed.",
       "type": "string",
       "enum": [
+        "SCOUT",
         "S0_FRAME",
         "S1_DESIGN_SEAL",
         "S2_BUILD",
@@ -215,7 +216,11 @@
         "PROSE_ONLY_DATA_RULES",
         "INVALID_MEASUREMENT",
         "UNRESOLVABLE_DESIGN",
-        "GOVERNANCE_COST_EXCEEDING_RISK"
+        "GOVERNANCE_COST_EXCEEDING_RISK",
+        "EDGE_WITHOUT_A_PAYER",
+        "COST_BLIND_RESEARCH",
+        "EXHAUSTED_CONFIRMATION_SAMPLE",
+        "UNBOUNDED_SEARCH"
       ]
     },
     "BlockerClass": {
